@@ -209,3 +209,33 @@ export const CATS_OBJETIVAS: string[] = [
   'Jugó en Inglaterra y en Alemania', 'Fue capitán de su selección', 'Fue goleador de un Mundial', 'Jugó en un solo club',
   'Lo vendieron por más de 80 millones',
 ];
+
+/** Categorías para nombrar en ronda (Último en pie, Bomba, Formidable, Mentiroso, Basta). */
+export const CATS_RONDA: string[] = [
+  'Jugadores que pasaron por el Real Madrid', 'Jugadores que pasaron por el Barcelona', 'Jugadores que jugaron en Boca y en River',
+  'Brasileños que jugaron en Europa', 'Argentinos campeones de Champions', 'Campeones del Mundo 2022', 'Campeones del Mundo 2014',
+  'Campeones del Mundo 2010', 'Campeones de la Copa América 2021', 'Jugadores peruanos que jugaron en Europa', 'Delanteros del Manchester United',
+  'Arqueros que jugaron un Mundial', 'Franceses que jugaron en el Real Madrid', 'Ingleses que jugaron fuera de Inglaterra',
+  'Traspasos de más de 50 millones', 'Jugadores que jugaron en la MLS', 'Jugadores que jugaron en Arabia Saudita',
+  'Ganadores del Balón de Oro', 'Jugadores con la 10 del Barcelona', 'Jugadores con la 7 del Manchester United',
+  'Técnicos que dirigieron al Real Madrid', 'Técnicos que dirigieron a la selección argentina', 'Técnicos campeones de Champions',
+  'Equipos de la Premier League', 'Equipos de LaLiga', 'Equipos de la Serie A', 'Equipos de la Bundesliga', 'Equipos de la liga peruana',
+  'Equipos argentinos', 'Equipos brasileños', 'Selecciones que jugaron un Mundial', 'Estadios de fútbol', 'Jugadores uruguayos',
+  'Colombianos que jugaron en Europa', 'Mexicanos que jugaron en Europa', 'Jugadores del Milan de los 2000', 'Jugadores del Chelsea de Mourinho',
+  'Jugadores del Barcelona de Guardiola', 'Jugadores del Liverpool de Klopp', 'Laterales derechos', 'Centrales argentinos',
+  'Volantes brasileños', 'Jugadores que jugaron en la Juventus', 'Jugadores que jugaron en el PSG', 'Jugadores que jugaron en el Inter',
+  'Jugadores africanos de la Premier', 'Jugadores que se retiraron en su club de origen', 'Jugadores que fueron capitanes de su selección',
+  'Jugadores con más de 100 partidos en su selección', 'Goleadores de la Champions', 'Jugadores que ganaron la Libertadores',
+  'Jugadores que pasaron por Alianza Lima', 'Jugadores que pasaron por Universitario', 'Jugadores nacidos en 1987',
+  'Jugadores zurdos', 'Jugadores calvos', 'Jugadores con apodo', 'Jugadores holandeses',
+];
+
+/** Tutti frutti: categorías clásicas. */
+export const TUTTI_CATS = ['Jugador', 'Equipo', 'Entrenador', 'Selección', 'Campeón de Champions', 'Campeón del Mundo', 'Jugador sudamericano'];
+/** Tutti factos: las de opinión se votan. */
+export const FACTOS_CATS: { n: string; sub: boolean }[] = [
+  { n: 'Jugador', sub: false }, { n: 'Selección', sub: false }, { n: 'Club más grande', sub: true }, { n: 'Jugador más lindo', sub: true },
+  { n: 'Mejor prime', sub: true }, { n: 'Mejor fichaje', sub: true }, { n: 'Mejor entrenador', sub: true }, { n: 'Más aura', sub: true },
+];
+/** Letras que dan juego (sin K, Ñ, Q, W, X, Y, Z). */
+export const LETRAS_FACILES = 'ABCDEFGHIJLMNOPRSTUV'.split('');

@@ -13,6 +13,20 @@ import { setupPistas, reducePistas, viewPistas, pendingPistas } from './pistas';
 import { PistasUI } from './PistasUI';
 import { setupMimica, reduceMimica, viewMimica, pendingMimica } from './mimica';
 import { MimicaUI } from './MimicaUI';
+import { setupCadena, reduceCadena, viewCadena, pendingCadena, type CVariant } from './cadena';
+import { CadenaUI } from './CadenaUI';
+import { setupMentiroso, reduceMentiroso, viewMentiroso, pendingMentiroso } from './mentiroso';
+import { MentirosoUI } from './MentirosoUI';
+import { setupTutti, reduceTutti, viewTutti, pendingTutti } from './tutti';
+import { TuttiUI } from './TuttiUI';
+import { setupRosco, reduceRosco, viewRosco, pendingRosco } from './rosco';
+import { RoscoUI } from './RoscoUI';
+import { setupBuscaminas, reduceBuscaminas, viewBuscaminas, pendingBuscaminas } from './buscaminas';
+import { BuscaminasUI } from './BuscaminasUI';
+import { setupTateti, reduceTateti, viewTateti, pendingTateti } from './tateti';
+import { TatetiUI } from './TatetiUI';
+import { setupHol, reduceHol, viewHol, pendingHol } from './hol';
+import { HolUI } from './HolUI';
 
 const tiers = (def: (1 | 2 | 3)[] = [1, 2]): OptionDef => ({ key: 'tiers', label: 'Nivel de los jugadores', type: 'tiers', default: def });
 const partidas: OptionDef = { key: 'partidas', label: 'Partidas', type: 'number', min: 1, max: 15, default: 5 };
@@ -40,6 +54,17 @@ function frente(variant: FVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' |
     ...meta, group: 'adivinar', min: 2, max: 10,
     setup: (c, o) => setupFrente(variant, c, o), reduce: reduceFrente, view: viewFrente, pending: pendingFrente,
     scores: (s) => s.points, over: (s) => s.phase === 'end', UI: FrenteUI,
+  };
+}
+
+const std = { scores: (s: any) => s.points, over: (s: any) => s.phase === 'end' };
+const seg = (d: number, min = 3, max = 30): OptionDef => ({ key: 'segundos', label: 'Segundos por turno', type: 'number', min, max, default: d, unit: 's' });
+const nrondas = (d = 3): OptionDef => ({ key: 'rondas', label: 'Rondas', type: 'number', min: 1, max: 10, default: d });
+
+function cadena(variant: CVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules' | 'options' | 'min'> & { needsPlayers?: boolean }): GameDef {
+  return {
+    ...meta, group: 'rapidez', max: 12,
+    setup: (c, o) => setupCadena(variant, c, o), reduce: reduceCadena, view: viewCadena, pending: pendingCadena, ...std, UI: CadenaUI,
   };
 }
 
@@ -221,22 +246,137 @@ export const GAMES: GameDef[] = [
     setup: setupMimica, reduce: reduceMimica, view: viewMimica, pending: pendingMimica,
     scores: (s) => s.points, over: (s) => s.phase === 'end', UI: MimicaUI,
   },
+
+  {
+    id: 'rosco', name: 'Rosco', group: 'rapidez', min: 2, max: 8, needsPlayers: true,
+    short: 'De la A a la Z, contra el reloj.',
+    rules: [
+      'Cada uno tiene su rosco: una definición por letra ("Empieza con M: delantero de Argentina que juega en Inter Miami").',
+      'Te lee el siguiente jugador, que ve la respuesta. "Pasapalabra" deja la letra para la próxima vuelta.',
+      'Cuando se acaba tu tiempo o terminas, le toca al siguiente. Gana el que más acierta.',
+    ],
+    options: [tiers(), { key: 'segundos', label: 'Tiempo por rosco', type: 'number', min: 60, max: 300, step: 30, default: 150, unit: 's' }],
+    setup: setupRosco, reduce: reduceRosco, view: viewRosco, pending: pendingRosco, ...std, UI: RoscoUI,
+  },
+  {
+    id: 'tutti-frutti', name: 'Tutti frutti', group: 'rapidez', min: 2, max: 12,
+    short: 'Una letra, siete categorías.',
+    rules: [
+      'Sale una letra. Cada uno completa en secreto: jugador, equipo, entrenador, selección, campeón de Champions, campeón del Mundo y jugador sudamericano.',
+      'Respuesta única 10 puntos, repetida 5, vacía 0. El grupo puede anular las que no valen.',
+    ],
+    options: [{ key: 'letras', label: 'Letras', type: 'number', min: 1, max: 10, default: 3 }, { key: 'segundos', label: 'Tiempo por letra', type: 'number', min: 30, max: 240, step: 15, default: 90, unit: 's' }],
+    setup: (c, o) => setupTutti('frutti', c, o), reduce: reduceTutti, view: viewTutti, pending: pendingTutti, ...std, UI: TuttiUI,
+  },
+  {
+    id: 'tutti-factos', name: 'Tutti factos', group: 'rapidez', min: 2, max: 12,
+    short: 'El tutti frutti que se debate.',
+    rules: [
+      'Como el Tutti frutti, pero varias categorías son de opinión: club más grande, jugador más lindo, mejor prime, mejor fichaje, mejor entrenador, más aura.',
+      'En esas, el grupo elige la mejor respuesta: vale 20. Las demás válidas 10, repetidas 5.',
+    ],
+    options: [{ key: 'letras', label: 'Letras', type: 'number', min: 1, max: 10, default: 3 }, { key: 'segundos', label: 'Tiempo por letra', type: 'number', min: 30, max: 240, step: 15, default: 120, unit: 's' }],
+    setup: (c, o) => setupTutti('factos', c, o), reduce: reduceTutti, view: viewTutti, pending: pendingTutti, ...std, UI: TuttiUI,
+  },
+  cadena('basta', {
+    id: 'basta', name: 'Basta', min: 2,
+    short: 'Baja una letra antes que tu rival.',
+    rules: [
+      'Sale una categoría y el abecedario completo.',
+      'Por turnos dices algo de la categoría y "bajas" su letra inicial. Cada letra se usa una sola vez.',
+      'Si te quedas sin respuesta a tiempo, quedas fuera. El último en pie gana.',
+    ],
+    options: [nrondas(), seg(10)],
+  }),
+  cadena('formidable', {
+    id: 'formidable', name: 'Formidable', min: 2, needsPlayers: true,
+    short: 'Mientras más rebuscado, más puntos.',
+    rules: [
+      'Sale una categoría. Por turnos dices un jugador que la cumpla.',
+      'La web mira qué tan conocido es: muy conocido 1 punto, medio 3, rebuscado 5 ("¡formidable!").',
+      'Si alguien protesta y el grupo le da la razón, la respuesta no vale.',
+    ],
+    options: [nrondas(), { key: 'vueltas', label: 'Vueltas por categoría', type: 'number', min: 1, max: 6, default: 3 }, seg(5)],
+  }),
+  cadena('ultimo', {
+    id: 'ultimo-en-pie', name: 'Último en pie', min: 2,
+    short: 'Nombra uno o quedas afuera.',
+    rules: [
+      'Sale una categoría ("traspasos de más de 50 millones"). Por turnos, con pocos segundos, dices una respuesta válida.',
+      'Si te quedas en blanco, repites o dices una que no vale, quedas fuera.',
+      'El último en pie suma 3. El segundo, 1.',
+    ],
+    options: [nrondas(), seg(5)],
+  }),
+  cadena('bomba', {
+    id: 'bomba', name: 'Bomba', min: 3,
+    short: 'La bomba pasa. No te puede explotar a ti.',
+    rules: [
+      'Hay una categoría y una bomba con mecha secreta. El que la tiene dice una respuesta válida y la pasa.',
+      'Si te explota en la mano, quedas fuera. Si alguien desconfía de tu respuesta y tiene razón, también.',
+      'El último en pie suma 3.',
+    ],
+    options: [nrondas()],
+  }),
+  {
+    id: 'mentiroso', name: 'Mentiroso', group: 'rapidez', min: 2, max: 10,
+    short: '"Yo nombro diez." "¡Mentiroso!"',
+    rules: [
+      'Duelo de a dos con una categoría. Se apuesta subiendo: "yo nombro 5", "yo 7"...',
+      'Cuando uno no cree al otro, grita "¡mentiroso!". El que apostó tiene que nombrar esa cantidad a tiempo.',
+      'Si lo logra, gana él. Si no, gana el que lo acusó. El ganador suma 3.',
+    ],
+    options: [{ key: 'duelos', label: 'Duelos', type: 'number', min: 1, max: 20, default: 6 }, { key: 'segundos', label: 'Tiempo para nombrarlos', type: 'number', min: 20, max: 120, step: 5, default: 45, unit: 's' }],
+    setup: setupMentiroso, reduce: reduceMentiroso, view: viewMentiroso, pending: pendingMentiroso, ...std, UI: MentirosoUI,
+  },
+  cadena('conectados', {
+    id: 'conectados', name: 'Conectados', min: 2,
+    short: 'Encadena jugadores y clubes.',
+    rules: [
+      'Uno dice un jugador. El siguiente dice algo que lo conecte: un club por el que pasó o un título ("Eurocopa").',
+      'El siguiente dice otro jugador que tenga eso ("Rodri"), luego otro enlace ("Manchester City"), y así.',
+      'No valen países ni repetir. Si fallas, quedas fuera.',
+    ],
+    options: [nrondas(), seg(8)],
+  }),
+  {
+    id: 'buscaminas', name: 'Buscaminas', group: 'rapidez', min: 2, max: 8, needsPlayers: true,
+    short: 'Doce correctos, cuatro bombas.',
+    rules: [
+      'Hay 16 jugadores para una categoría ("jugó en el Milan"). 12 la cumplen y 4 son bombas.',
+      'Por turnos destapas uno: si la cumple, +2 y sigues. Si es bomba, pasa el turno.',
+    ],
+    options: [tiers(), { key: 'tableros', label: 'Tableros', type: 'number', min: 1, max: 8, default: 3 }],
+    setup: setupBuscaminas, reduce: reduceBuscaminas, view: viewBuscaminas, pending: pendingBuscaminas, ...std, UI: BuscaminasUI,
+  },
+  {
+    id: 'tateti', name: 'Tateti', group: 'rapidez', min: 2, max: 12, needsPlayers: true,
+    short: 'Tres en raya con jugadores.',
+    rules: [
+      'Tablero de 3 por 3 con un club o país en cada fila y columna. Se juega en dos equipos.',
+      'Para marcar una casilla dices un jugador que cumpla las dos cosas. Si fallas, pierdes el turno.',
+      'Tres en línea gana: +3 a cada uno del equipo. Empate: +1 para todos.',
+    ],
+    options: [{ key: 'partidas', label: 'Partidas', type: 'number', min: 1, max: 9, default: 3 }],
+    setup: setupTateti, reduce: reduceTateti, view: viewTateti, pending: pendingTateti, ...std, UI: TatetiUI,
+  },
+  {
+    id: 'higher-lower', name: 'Higher or Lower', group: 'rapidez', min: 1, max: 12, needsPlayers: true,
+    short: '¿Más o menos que el otro?',
+    rules: [
+      'Ves un jugador con su dato (goles, partidos...). Dices si el siguiente tiene más o menos.',
+      'Sigues mientras aciertes: cada acierto vale 1. Cuando fallas, le toca al siguiente.',
+    ],
+    options: [tiers([1]), {
+      key: 'dato', label: 'Dato', type: 'select', default: 'azar',
+      choices: [{ v: 'azar', label: 'Al azar' }, { v: 'cg', label: 'Goles en clubes' }, { v: 'cm', label: 'Partidos en clubes' }, { v: 'nm', label: 'Partidos con la selección' }, { v: 'ng', label: 'Goles con la selección' }, { v: 'b', label: 'Año de nacimiento' }],
+    }, { key: 'turnos', label: 'Rachas por persona', type: 'number', min: 1, max: 5, default: 2 }],
+    setup: setupHol, reduce: reduceHol, view: viewHol, pending: pendingHol, ...std, UI: HolUI,
+  },
 ];
 
 /** Los juegos de las próximas tandas, para mostrarlos en la portada. */
 export const SOON: { name: string; group: GroupId; short: string }[] = [
-  ['Rosco', 'rapidez', 'De la A a la Z, contra el reloj.'],
-  ['Tutti frutti', 'rapidez', 'Una letra, siete categorías.'],
-  ['Tutti factos', 'rapidez', 'El tutti frutti que se debate.'],
-  ['Basta', 'rapidez', 'Baja una letra antes que tu rival.'],
-  ['Formidable', 'rapidez', 'Mientras más rebuscado, más puntos.'],
-  ['Último en pie', 'rapidez', 'Nombra uno o quedas afuera.'],
-  ['Bomba', 'rapidez', 'Cinco segundos y la bomba pasa.'],
-  ['Mentiroso', 'rapidez', '"Yo nombro diez." "¡Mentiroso!"'],
-  ['Conectados', 'rapidez', 'Encadena jugadores y clubes.'],
-  ['Buscaminas', 'rapidez', 'Doce correctos, cuatro bombas.'],
-  ['Tateti', 'rapidez', 'Tres en raya con jugadores.'],
-  ['Higher or Lower', 'rapidez', '¿Más o menos que el otro?'],
   ['Conexiones', 'preguntas', 'Cuatro grupos de cuatro.'],
   ['Pizarra', 'preguntas', 'El que más se acerca al número.'],
   ['Club de la pelea', 'preguntas', 'Tablero de 100 a 500 con comodines.'],

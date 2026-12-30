@@ -13,6 +13,9 @@ export interface Player {
   club: string;    // club actual ('' si retirado o desconocido)
   clubs: string[]; // clubes de su carrera, en orden
   ret: boolean;    // retirado
+  aw?: string[];   // premios individuales
+  /** [partidos en clubes, goles en clubes, partidos con la selección, goles con la selección]; -1 = sin dato. Fuente: Wikidata. */
+  st?: [number, number, number, number];
 }
 
 export const TIER_LABEL: Record<Tier, string> = { 1: 'Muy conocidos', 2: 'Medio conocidos', 3: 'Poco conocidos' };
@@ -63,4 +66,16 @@ export function pickPlayers(list: Player[], n: number, o: PickOpts, rng: Rng): P
 
 export function age(p: Player, year = new Date().getFullYear()): number | null {
   return p.b ? year - p.b : null;
+}
+
+/** Busca en la base el jugador que coincide con lo que se escribió (el más conocido si hay varios). */
+export function findPlayer(list: Player[], text: string, sameName: (a: string, n: string) => boolean, filter?: (p: Player) => boolean): Player | null {
+  let best: Player | null = null;
+  const key = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  for (const p of list) {
+    if (filter && !filter(p)) continue;
+    if (p.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === key) return p;
+    if (sameName(text, p.n) && (!best || p.t < best.t)) best = p;
+  }
+  return best;
 }
