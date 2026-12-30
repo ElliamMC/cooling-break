@@ -239,3 +239,19 @@ export const FACTOS_CATS: { n: string; sub: boolean }[] = [
 ];
 /** Letras que dan juego (sin K, Ñ, Q, W, X, Y, Z). */
 export const LETRAS_FACILES = 'ABCDEFGHIJLMNOPRSTUV'.split('');
+
+/** Química: escalas de 0 a 100. El que da la pista dice un jugador que caiga donde marca la aguja. */
+export const ESCALAS: [string, string][] = [
+  ['Feo', 'Facha'], ['Pecho frío', 'Pura garra'], ['Tronco', 'Crack'], ['Olvidado', 'Leyenda'], ['Tosco', 'Elegante'],
+  ['Barato', 'Carísimo'], ['Tímido', 'Polémico'], ['Lento', 'Rapidísimo'], ['Bajito', 'Altísimo'], ['Mercenario', 'Fiel a su club'],
+  ['Sobrevalorado', 'Infravalorado'], ['Serio', 'Payaso'], ['Juega limpio', 'Carnicero'], ['Mal cabeceador', 'Rey del cabezazo'],
+  ['Mal capitán', 'Capitán ideal'], ['Sin títulos', 'Lleno de títulos'], ['Odiado', 'Querido por todos'], ['Sin aura', 'Pura aura'],
+];
+
+/** Pinturillo: qué se dibuja, por categoría. */
+export const DIBUJOS: { cat: string; items: string[] }[] = [
+  { cat: 'Escudos', items: ['Barcelona', 'Real Madrid', 'Boca Juniors', 'River Plate', 'Juventus', 'Manchester United', 'Arsenal', 'Chelsea', 'Bayern Múnich', 'PSG', 'Liverpool', 'Alianza Lima', 'Universitario', 'Sporting Cristal', 'Milan', 'Inter', 'Atlético de Madrid', 'Borussia Dortmund'] },
+  { cat: 'Jugadas famosas', items: ['La mano de Dios', 'El gol del siglo de Maradona', 'El cabezazo de Zidane', 'La chilena de Cristiano a la Juventus', 'El gol de Iniesta en la final de 2010', 'La Panenka', 'El festejo del bebé de Bebeto', 'El "siuuu" de Cristiano', 'El gol de Götze en 2014', 'El escorpión de Higuita'] },
+  { cat: 'Jugadores', items: ['Messi', 'Cristiano Ronaldo', 'Neymar', 'Haaland', 'Mbappé', 'Zlatan', 'Ronaldinho', 'Pelé', 'Maradona', 'Paolo Guerrero', 'Valderrama', 'Lamine Yamal', 'Vinicius', 'Buffon'] },
+  { cat: 'Cosas del fútbol', items: ['La Copa del Mundo', 'La Champions (la orejona)', 'Un árbitro sacando tarjeta roja', 'El VAR', 'Un tiro libre con barrera', 'Un saque de esquina', 'Un estadio lleno', 'Un hincha llorando', 'El Balón de Oro', 'Un DT gritando en la banda'] },
+];

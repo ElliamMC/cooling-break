@@ -27,6 +27,16 @@ import { setupTateti, reduceTateti, viewTateti, pendingTateti } from './tateti';
 import { TatetiUI } from './TatetiUI';
 import { setupHol, reduceHol, viewHol, pendingHol } from './hol';
 import { HolUI } from './HolUI';
+import { setupPizarra, reducePizarra, viewPizarra, pendingPizarra } from './pizarra';
+import { PizarraUI } from './PizarraUI';
+import { setupQuiz, reduceQuiz, viewQuiz, pendingQuiz } from './quiz';
+import { QuizUI } from './QuizUI';
+import { setupConexiones, reduceConexiones, viewConexiones, pendingConexiones } from './conexiones';
+import { ConexionesUI } from './ConexionesUI';
+import { setupQuimica, reduceQuimica, viewQuimica, pendingQuimica } from './quimica';
+import { QuimicaUI } from './QuimicaUI';
+import { setupDibujo, reduceDibujo, viewDibujo, pendingDibujo } from './dibujo';
+import { DibujoUI } from './DibujoUI';
 
 const tiers = (def: (1 | 2 | 3)[] = [1, 2]): OptionDef => ({ key: 'tiers', label: 'Nivel de los jugadores', type: 'tiers', default: def });
 const partidas: OptionDef = { key: 'partidas', label: 'Partidas', type: 'number', min: 1, max: 15, default: 5 };
@@ -373,17 +383,86 @@ export const GAMES: GameDef[] = [
     }, { key: 'turnos', label: 'Rachas por persona', type: 'number', min: 1, max: 5, default: 2 }],
     setup: setupHol, reduce: reduceHol, view: viewHol, pending: pendingHol, ...std, UI: HolUI,
   },
+
+  {
+    id: 'conexiones', name: 'Conexiones', group: 'preguntas', min: 1, max: 10, needsPlayers: true,
+    short: 'Cuatro grupos de cuatro.',
+    rules: [
+      'Hay 16 jugadores que forman 4 grupos de 4 con algo en común (mismo club, mismo país, mismo premio...).',
+      'Por turnos eliges 4. Si son un grupo, explicas por qué y sumas: el primero 4, luego 3, 2 y 1.',
+      'Si te equivocas, pasa el turno.',
+    ],
+    options: [tiers(), { key: 'tableros', label: 'Tableros', type: 'number', min: 1, max: 8, default: 3 }],
+    setup: setupConexiones, reduce: reduceConexiones, view: viewConexiones, pending: pendingConexiones, ...std, UI: ConexionesUI,
+  },
+  {
+    id: 'pizarra', name: 'Pizarra', group: 'preguntas', min: 2, max: 12, needsPlayers: true,
+    short: 'El que más se acerca al número.',
+    rules: [
+      'Sale una pregunta con respuesta en número ("¿cuántos goles hizo Suárez con Uruguay?").',
+      'Cada uno escribe su número en secreto. El más cercano suma 5, el siguiente 4, y así. El más lejano, 0.',
+    ],
+    options: [{ key: 'preguntas', label: 'Preguntas', type: 'number', min: 3, max: 25, default: 10 }],
+    setup: setupPizarra, reduce: reducePizarra, view: viewPizarra, pending: pendingPizarra, ...std, UI: PizarraUI,
+  },
+  {
+    id: 'club-de-la-pelea', name: 'Club de la pelea', group: 'preguntas', min: 2, max: 8, needsPlayers: true,
+    short: 'Tablero de 100 a 500 con comodines.',
+    rules: [
+      'Hay un tablero de 5 categorías con preguntas de 100 a 500. Más puntos, más difícil.',
+      'Por turnos eliges una casilla y respondes en voz alta. Los demás deciden si acertaste.',
+      'Cada uno tiene tres comodines de un solo uso: x2, x3 y restarle 500 a un rival.',
+    ],
+    options: [{ key: 'rondas', label: 'Tableros', type: 'number', min: 1, max: 2, default: 1 }],
+    setup: (c, o) => setupQuiz('pelea', c, o), reduce: reduceQuiz, view: viewQuiz, pending: pendingQuiz, ...std, UI: QuizUI,
+  },
+  {
+    id: 'relampago', name: 'Preguntas relámpago', group: 'preguntas', min: 2, max: 12, needsPlayers: true,
+    short: 'El primero en decir "¡yo!".',
+    rules: [
+      'Se lee una pregunta. El primero que dice "¡yo!" responde.',
+      'Si acierta, +1. Si falla, −1 y pueden responder los demás.',
+    ],
+    options: [{ key: 'preguntas', label: 'Preguntas', type: 'number', min: 5, max: 40, default: 20 }],
+    setup: (c, o) => setupQuiz('relampago', c, o), reduce: reduceQuiz, view: viewQuiz, pending: pendingQuiz, ...std, UI: QuizUI,
+  },
+  {
+    id: 'quimica', name: 'Química', group: 'preguntas', min: 2, max: 12,
+    short: 'En parejas, en la misma onda.',
+    rules: [
+      'Hay una escala, por ejemplo de "feo" a "facha", y una aguja escondida.',
+      'El que da la pista ve la aguja y dice un jugador que para él caiga ahí. Su compañero marca dónde cree que está.',
+      'Muy cerca: 4 puntos para los dos. Cerca: 3. Más o menos: 2. Lejos: 1 o 0.',
+    ],
+    options: [{ key: 'vueltas', label: 'Vueltas', type: 'number', min: 1, max: 4, default: 2 }],
+    setup: setupQuimica, reduce: reduceQuimica, view: viewQuimica, pending: pendingQuimica, ...std, UI: QuimicaUI,
+  },
+  {
+    id: 'pinturillo', name: 'Pinturillo', group: 'dibujo', min: 2, max: 10,
+    short: 'Dibuja escudos, jugadas y caras.',
+    rules: [
+      'Todos dibujan a la vez algo distinto de la misma categoría (escudos, jugadas famosas, jugadores...).',
+      'Después se muestra cada dibujo y los demás tienen un solo intento para adivinarlo.',
+      'Cada acierto: +2 al que adivina y +1 al que dibujó.',
+    ],
+    options: [{ key: 'rondas', label: 'Rondas', type: 'number', min: 1, max: 6, default: 3 }, { key: 'segundos', label: 'Tiempo para dibujar', type: 'number', min: 30, max: 180, step: 15, default: 90, unit: 's' }],
+    setup: (c, o) => setupDibujo('pinturillo', c, o), reduce: reduceDibujo, view: viewDibujo, pending: pendingDibujo, ...std, UI: DibujoUI,
+  },
+  {
+    id: 'telefono', name: 'Teléfono descompuesto', group: 'dibujo', min: 3, max: 12,
+    short: 'Escribe, dibuja, adivina.',
+    rules: [
+      'Cada uno escribe una situación futbolera, real o inventada.',
+      'Se mezclan: cada uno dibuja la de otro. Luego otro adivina qué era el dibujo.',
+      'Si el mensaje llegó bien, +3 para el que dibujó y +3 para el que adivinó.',
+    ],
+    options: [{ key: 'segundos', label: 'Tiempo para dibujar', type: 'number', min: 30, max: 180, step: 15, default: 90, unit: 's' }],
+    setup: (c, o) => setupDibujo('telefono', c, o), reduce: reduceDibujo, view: viewDibujo, pending: pendingDibujo, ...std, UI: DibujoUI,
+  },
 ];
 
 /** Los juegos de las próximas tandas, para mostrarlos en la portada. */
 export const SOON: { name: string; group: GroupId; short: string }[] = [
-  ['Conexiones', 'preguntas', 'Cuatro grupos de cuatro.'],
-  ['Pizarra', 'preguntas', 'El que más se acerca al número.'],
-  ['Club de la pelea', 'preguntas', 'Tablero de 100 a 500 con comodines.'],
-  ['Preguntas relámpago', 'preguntas', 'El primero en decir "¡yo!".'],
-  ['Química', 'preguntas', 'En parejas, en la misma onda.'],
-  ['Pinturillo', 'dibujo', 'Dibuja escudos, jugadas y caras.'],
-  ['Teléfono descompuesto', 'dibujo', 'Escribe, dibuja, adivina.'],
   ['Subasta futbolera', 'equipo', 'Arma el mejor once con tu presupuesto.'],
   ['Abecedario', 'equipo', 'Una letra, una categoría, un jugador.'],
   ['Ruleta mágica', 'equipo', 'La ruleta decide tu once.'],

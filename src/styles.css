@@ -340,3 +340,24 @@ span.tecla { display: grid; place-items: center; cursor: default; }
 .hol-num { font-family: var(--f-cartel); font-weight: 900; font-size: 56px; line-height: 1; margin: 6px 0; }
 .panel.acierto { border-color: #3f9a5f; }
 .panel.error { border-color: var(--rojo); }
+
+/* Preguntas y dibujo */
+.jeopardy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.jcat { font-size: 12px; font-weight: 700; text-align: center; color: var(--tiza-suave); display: flex; align-items: flex-end; justify-content: center; min-height: 44px; line-height: 1.1; }
+.jcell { min-height: 52px; border-radius: 10px; border: 2px solid var(--azul); background: rgba(62,124,201,.22); color: var(--amarillo); font-family: var(--f-cartel); font-weight: 900; font-size: 22px; cursor: pointer; }
+.jcell:hover:not([disabled]) { background: rgba(62,124,201,.45); }
+.jcell[disabled] { opacity: .35; cursor: default; }
+.buzzer { min-height: 120px; font-size: 48px; background: var(--rojo); color: #fff4ea; border-radius: 999px; }
+.cx-grupo { color: #1d2a22; border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.mina.sel { border-color: var(--amarillo); background: rgba(242,201,76,.25); }
+.escala-barra { position: relative; height: 26px; border-radius: 999px; background: linear-gradient(90deg, #3e7cc9, #7fc29b 50%, #f2c94c); margin: 6px 0; }
+.aguja { position: absolute; top: -6px; width: 4px; height: 38px; margin-left: -2px; border-radius: 2px; }
+.aguja.objetivo { background: var(--rojo); }
+.aguja.intento { background: var(--tiza); }
+.rango { width: 100%; accent-color: var(--amarillo); height: 32px; }
+.dibujo, .lienzo { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; border: 2px solid var(--tiza-tenue); display: block; }
+.lienzo { touch-action: none; cursor: crosshair; background: #21423a; }
+.tinta { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+.tinta.on { border-color: var(--tiza); outline: 2px solid var(--pizarra); }
+.btn.tiza.on { border-color: var(--amarillo); color: var(--amarillo); }
+details summary { cursor: pointer; color: var(--tiza-suave); }
