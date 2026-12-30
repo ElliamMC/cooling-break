@@ -37,6 +37,14 @@ import { setupQuimica, reduceQuimica, viewQuimica, pendingQuimica } from './quim
 import { QuimicaUI } from './QuimicaUI';
 import { setupDibujo, reduceDibujo, viewDibujo, pendingDibujo } from './dibujo';
 import { DibujoUI } from './DibujoUI';
+import { setupOnce, reduceOnce, viewOnce, pendingOnce, type OVariant } from './once';
+import { OnceUI } from './OnceUI';
+import { setupSubasta, reduceSubasta, viewSubasta, pendingSubasta } from './subasta';
+import { SubastaUI } from './SubastaUI';
+import { setupMonopoly, reduceMonopoly, viewMonopoly, pendingMonopoly } from './monopoly';
+import { MonopolyUI } from './MonopolyUI';
+import { setupNoche, reduceNoche, viewNoche, pendingNoche, setRegistry, type NVariant } from './noche';
+import { NocheUI } from './NocheUI';
 
 const tiers = (def: (1 | 2 | 3)[] = [1, 2]): OptionDef => ({ key: 'tiers', label: 'Nivel de los jugadores', type: 'tiers', default: def });
 const partidas: OptionDef = { key: 'partidas', label: 'Partidas', type: 'number', min: 1, max: 15, default: 5 };
@@ -77,6 +85,22 @@ function cadena(variant: CVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' |
     setup: (c, o) => setupCadena(variant, c, o), reduce: reduceCadena, view: viewCadena, pending: pendingCadena, ...std, UI: CadenaUI,
   };
 }
+
+function once(variant: OVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules'> & { options?: OptionDef[] }): GameDef {
+  return {
+    options: [], ...meta, group: 'equipo', min: 2, max: 8, needsPlayers: true,
+    setup: (c, o) => setupOnce(variant, c, o), reduce: reduceOnce, view: viewOnce, pending: pendingOnce, ...std, UI: OnceUI,
+  };
+}
+
+function noche(variant: NVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules'> & { options?: OptionDef[]; min?: number }): GameDef {
+  return {
+    options: [], min: 3, ...meta, group: 'formatos', max: 12, needsPlayers: true,
+    setup: (c, o) => setupNoche(variant, c, o), reduce: reduceNoche, view: viewNoche, pending: pendingNoche,
+    scores: (s) => s.table, over: (s) => s.phase === 'end', UI: NocheUI,
+  };
+}
+const juegos: OptionDef = { key: 'juegos', label: 'Juegos en la noche', type: 'number', min: 2, max: 10, default: 4 };
 
 function deduccion(variant: Variant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules' | 'options' | 'min'>): GameDef {
   return {
@@ -459,20 +483,103 @@ export const GAMES: GameDef[] = [
     options: [{ key: 'segundos', label: 'Tiempo para dibujar', type: 'number', min: 30, max: 180, step: 15, default: 90, unit: 's' }],
     setup: (c, o) => setupDibujo('telefono', c, o), reduce: reduceDibujo, view: viewDibujo, pending: pendingDibujo, ...std, UI: DibujoUI,
   },
+
+  {
+    id: 'subasta', name: 'Subasta futbolera', group: 'equipo', min: 2, max: 8, needsPlayers: true,
+    short: 'Arma el mejor once con tu presupuesto.',
+    rules: [
+      'Todos arman un 4-3-3 con el mismo presupuesto. Los jugadores salen tapados: solo ves el puesto y un valor estimado.',
+      'Se puja de 5 en 5. El anfitrión dice "a la una, a las dos... ¡vendido!" y se destapa quién era.',
+      'Al final se muestran los onces y cada uno vota el mejor (no vale el suyo).',
+      'Los precios son un valor estimado de Cooling Break, no el valor real de mercado.',
+    ],
+    options: [tiers(), { key: 'presupuesto', label: 'Presupuesto', type: 'number', min: 300, max: 2000, step: 100, default: 1000, unit: 'M' },
+      { key: 'precio', label: 'Precio de salida', type: 'select', default: 'fijo', choices: [{ v: 'fijo', label: 'Por puesto (30, 50, 70)' }, { v: 'valor', label: 'El valor estimado' }] },
+      { key: 'pista', label: 'Mostrar su país como pista', type: 'toggle', default: true },
+      { key: 'secreta', label: 'Puja secreta (cada uno sin saber lo del otro)', type: 'toggle', default: false }],
+    setup: setupSubasta, reduce: reduceSubasta, view: viewSubasta, pending: pendingSubasta, ...std, UI: SubastaUI,
+  },
+  once('abecedario', {
+    id: 'abecedario', name: 'Abecedario',
+    short: 'Una letra, una categoría, un jugador.',
+    rules: [
+      'Armas un 4-3-3. En tu turno sale una categoría y una letra ("jugó en el Milan" con la R).',
+      'Dices un jugador que cumpla y cuyo nombre o apellido empiece con esa letra, y lo pones en un puesto libre.',
+      'La web lo revisa con la base; si no lo encuentra, deciden los demás. Al final se vota el mejor once.',
+    ],
+  }),
+  once('ruleta', {
+    id: 'ruleta-magica', name: 'Ruleta mágica',
+    short: 'La ruleta decide tu once.',
+    rules: [
+      'En tu turno giras la ruleta: leyenda, Balón de Oro, juega en tal liga, campeón del mundo, te lo elige otro...',
+      'Pones en tu 4-3-3 un jugador que cumpla. Al final se vota el mejor once.',
+    ],
+  }),
+  once('castigo', {
+    id: 'castigo', name: 'Castigo futbolero',
+    short: 'Equipo, categoría o castigo.',
+    rules: [
+      'Armas un 4-3-3 solo con jugadores en actividad. La ruleta da: equipo, selección, categoría, equipo más selección... o castigo.',
+      'Si sale castigo, lo cumples y ese turno no sumas jugador.',
+      'Al final se vota el mejor once.',
+    ],
+  }),
+  once('consignas', {
+    id: 'once-consignas', name: '11 consignas',
+    short: 'Once papelitos, un once ideal.',
+    rules: [
+      'Hay papelitos tapados con consignas ("jugó en el Inter", "es de Uruguay"). En tu turno sacas uno.',
+      'Pones un jugador que la cumpla. No vale repetir jugador de otro equipo ni repetir club en tu once.',
+      'Al final se vota el mejor once.',
+    ],
+  }),
+  {
+    id: 'monopoly', name: 'Monopoly futbolero', group: 'equipo', min: 2, max: 6, needsPlayers: true,
+    short: 'Compra jugadores y gana el triplete.',
+    rules: [
+      'Tiras el dado y avanzas. Si caes en un jugador libre, lo puedes comprar; si es de otro, le pagas.',
+      'Cada jugador da puntos: Copa de la Liga a los 20, Liga a los 40 y Champions a los 60. El primero en el triplete gana.',
+      'Hay casillas de desafío (si lo cumples, cobras), de suerte y la cárcel. Al pasar por la salida cobras 100.',
+    ],
+    options: [tiers(), { key: 'plata', label: 'Plata inicial', type: 'number', min: 200, max: 1500, step: 100, default: 500, unit: 'M' }],
+    setup: setupMonopoly, reduce: reduceMonopoly, view: viewMonopoly, pending: pendingMonopoly, scores: (s) => s.points, over: (s) => s.phase === 'end', UI: MonopolyUI,
+  },
+  noche('ruleta', {
+    id: 'ruleta-futbolera', name: 'Ruleta futbolera',
+    short: 'La ruleta elige el minijuego.',
+    rules: ['La ruleta tiene ocho juegos cortos de la web. Se gira, se juega lo que sale y se suma a la tabla de la noche.'],
+    options: [juegos],
+  }),
+  noche('gh', {
+    id: 'gran-hermano', name: 'Gran Hermano futbolero', min: 4,
+    short: 'Nominaciones y eliminados.',
+    rules: [
+      'Se juega un juego corto. Después, cada uno nomina en secreto a dos: 2 puntos al primero, 1 al segundo.',
+      'Los dos más nominados van a placa y los demás votan a quién sacar de la casa.',
+      'Cuando quedan dos, los eliminados votan al ganador.',
+    ],
+  }),
+  noche('castigo', {
+    id: 'gana-o-castigo', name: 'Gana o castigo',
+    short: 'El último de cada juego paga.',
+    rules: ['Se juegan varios juegos cortos seguidos. El último de cada juego recibe un castigo (nada peligroso; el grupo lo puede cambiar).'],
+    options: [juegos],
+  }),
+  noche('copa', {
+    id: 'copa', name: 'Copa Cooling Break',
+    short: 'La tabla de todo el año.',
+    rules: [
+      'Cada noche es una fecha de la Copa: se juegan varios juegos cortos.',
+      'Al final, el primero suma 3 puntos de Copa, el segundo 2 y el tercero 1. La tabla se guarda en el celular del anfitrión, por nombre.',
+    ],
+    options: [juegos],
+  }),
 ];
 
+setRegistry(() => GAMES);
+
 /** Los juegos de las próximas tandas, para mostrarlos en la portada. */
-export const SOON: { name: string; group: GroupId; short: string }[] = [
-  ['Subasta futbolera', 'equipo', 'Arma el mejor once con tu presupuesto.'],
-  ['Abecedario', 'equipo', 'Una letra, una categoría, un jugador.'],
-  ['Ruleta mágica', 'equipo', 'La ruleta decide tu once.'],
-  ['Castigo futbolero', 'equipo', 'Equipo, categoría o castigo.'],
-  ['11 consignas', 'equipo', 'Once papelitos, un once ideal.'],
-  ['Monopoly futbolero', 'equipo', 'Compra jugadores y gana el triplete.'],
-  ['Ruleta futbolera', 'formatos', 'La ruleta elige el minijuego.'],
-  ['Gran Hermano futbolero', 'formatos', 'Nominaciones y eliminados.'],
-  ['Gana o castigo', 'formatos', 'El último de cada juego paga.'],
-  ['Copa Cooling Break', 'formatos', 'La tabla de todo el año.'],
-].map(([name, group, short]) => ({ name, group: group as GroupId, short }));
+export const SOON: { name: string; group: GroupId; short: string }[] = [];
 
 export const gameById = (id: string | null | undefined) => GAMES.find((g) => g.id === id) ?? null;

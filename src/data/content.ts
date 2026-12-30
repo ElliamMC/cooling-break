@@ -255,3 +255,13 @@ export const DIBUJOS: { cat: string; items: string[] }[] = [
   { cat: 'Jugadores', items: ['Messi', 'Cristiano Ronaldo', 'Neymar', 'Haaland', 'Mbappé', 'Zlatan', 'Ronaldinho', 'Pelé', 'Maradona', 'Paolo Guerrero', 'Valderrama', 'Lamine Yamal', 'Vinicius', 'Buffon'] },
   { cat: 'Cosas del fútbol', items: ['La Copa del Mundo', 'La Champions (la orejona)', 'Un árbitro sacando tarjeta roja', 'El VAR', 'Un tiro libre con barrera', 'Un saque de esquina', 'Un estadio lleno', 'Un hincha llorando', 'El Balón de Oro', 'Un DT gritando en la banda'] },
 ];
+
+/** Castigos para Castigo futbolero y Gana o castigo. Nada peligroso: el grupo puede cambiarlos. */
+export const CASTIGOS: string[] = [
+  'Imita el festejo de Cristiano delante de todos.', 'Narra un gol inventado como relator, con todo.', 'Canta el himno de tu club.',
+  'Haz 10 sentadillas.', 'Habla como un técnico en conferencia de prensa durante 1 minuto.', 'Di 5 jugadores calvos en 10 segundos.',
+  'Pon tu foto de perfil con la camiseta del rival por un día.', 'Defiende al peor fichaje de la historia durante 30 segundos.',
+  'Imita a un jugador fingiendo una falta.', 'Los demás eligen qué tienes que decir en tu próximo mensaje al grupo.',
+  'Haz 5 dominadas con un papel hecho bola (o cuenta cuántas te salen).', 'Recita el once titular de la última final del Mundial.',
+  'Habla en tercera persona hasta la próxima ronda, como Zlatan.', 'Manda un audio al grupo diciendo "el fútbol es lo más lindo que hay".',
+];

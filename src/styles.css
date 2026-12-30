@@ -361,3 +361,24 @@ span.tecla { display: grid; place-items: center; cursor: default; }
 .tinta.on { border-color: var(--tiza); outline: 2px solid var(--pizarra); }
 .btn.tiza.on { border-color: var(--amarillo); color: var(--amarillo); }
 details summary { cursor: pointer; color: var(--tiza-suave); }
+
+/* Armar equipo y noches */
+.onces { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.once { background: #1f4a35; border: 2px solid rgba(237,232,216,.25); border-radius: 16px; padding: 10px 8px; display: flex; flex-direction: column; gap: 8px;
+  background-image: linear-gradient(rgba(237,232,216,.12) 2px, transparent 2px); background-size: 100% 50%; background-position: 0 50%; }
+.once-titulo { font-weight: 700; font-size: 14px; margin: 0 4px 2px; }
+.once-fila { display: flex; justify-content: space-around; gap: 4px; }
+.once-ficha { flex: 1; max-width: 90px; min-height: 40px; border-radius: 10px; border: 1.5px dashed rgba(237,232,216,.35); display: grid; place-items: center; text-align: center; font-size: 11px; font-weight: 700; padding: 3px; color: var(--tiza-suave); line-height: 1.1; }
+.once-ficha.llena { border-style: solid; border-color: var(--amarillo); background: rgba(242,201,76,.16); color: var(--tiza); }
+.mono { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.casa { border: 2px solid var(--tiza-tenue); border-radius: 10px; padding: 5px; min-height: 66px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; position: relative; }
+.casa-n { font-weight: 700; line-height: 1.1; }
+.casa-p { color: var(--tiza-suave); }
+.casa.salida, .casa.carcel, .casa.alacarcel { background: rgba(62,124,201,.2); }
+.casa.desafio { background: rgba(242,201,76,.15); }
+.casa.suerte { background: rgba(127,194,155,.15); }
+.casa.leyenda { background: rgba(224,83,61,.15); }
+.casa .fichas { display: flex; gap: 2px; margin-top: auto; }
+.casa .fichas .dot { width: 18px; height: 18px; font-size: 10px; }
+.ruleta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tajada { border: 2px solid var(--tiza-tenue); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; }

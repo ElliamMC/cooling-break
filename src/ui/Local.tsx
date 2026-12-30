@@ -96,7 +96,7 @@ export function Local({ initialGame }: { initialGame: string | null }) {
           <button class="btn tiza chico" onClick={() => setTable({})}>Reiniciar la tabla</button>
         </>
       )}
-      {!game && <p class="muted small">Hay {GAMES.length} juegos listos. Los demás llegan en las próximas tandas.</p>}
+      {!game && <p class="muted small">Hay {GAMES.length} juegos. Elige uno arriba.</p>}
     </div>
   );
 }
