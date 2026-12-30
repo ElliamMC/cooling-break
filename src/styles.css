@@ -294,3 +294,17 @@ textarea.in { min-height: 84px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Adivinar: pistas, ahorcado */
+.pistas-lista { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+.pistas-lista li { counter-increment: p; padding: 10px 0 10px 44px; position: relative; border-bottom: 1px dashed var(--linea); font-size: 18px; }
+.pistas-lista li::before { content: counter(p); position: absolute; left: 0; top: 8px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--tiza-tenue); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.pistas-lista li.nueva { color: var(--amarillo); }
+.pistas-lista li.nueva::before { border-color: var(--amarillo); }
+.ahorcado { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 8px 0; }
+.ahorcado .palabra { display: flex; gap: 6px; }
+.ahorcado .letra { width: 28px; height: 40px; border-bottom: 3px solid var(--tiza); font-family: var(--f-cartel); font-weight: 900; font-size: 32px; text-align: center; line-height: 40px; }
+.teclado { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+.tecla { min-height: 44px; border-radius: 9px; border: 2px solid var(--tiza-tenue); background: transparent; color: var(--tiza); font-weight: 700; font-size: 18px; cursor: pointer; }
+.tecla:hover:not([disabled]) { border-color: var(--amarillo); color: var(--amarillo); }
+.tecla[disabled] { opacity: .25; cursor: default; }

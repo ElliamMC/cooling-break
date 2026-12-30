@@ -180,3 +180,32 @@ export const MISIONES: Mision[] = [
   { id: 'tier3', text: 'Comprar 3 jugadores poco conocidos', need: [{ kind: 'tier', value: '3', n: 3 }] },
   { id: 'six', text: 'Comprar 6 jugadores de 6 países distintos', need: [{ kind: 'countries', n: 6 }] },
 ];
+
+/** Adivina la categoría: categorías de opinión. Los demás responden si un jugador "entra". */
+export const CATS_SUBJETIVAS: string[] = [
+  'Jugador fachero', 'Jugador feo', 'Jugador que sería buen padre', 'Jugador con el que saldrías de fiesta', 'Jugador más odiado',
+  'Jugador sobrevalorado', 'Jugador infravalorado', 'Jugador que fingía mucho', 'Jugador más pecho frío', 'Jugador con más garra',
+  'Jugador que llevarías a una guerra', 'Jugador con el mejor peinado', 'Jugador con peor peinado', 'Jugador más simpático',
+  'Jugador más creído', 'Jugador que sería buen presidente', 'Jugador que sería mal entrenador', 'Jugador con cara de malo',
+  'Jugador con cara de bueno', 'Jugador que te cae mal sin razón', 'Jugador con el mejor festejo', 'Jugador más vago',
+  'Jugador más elegante con la pelota', 'Jugador más divertido de ver', 'Jugador que hubiera triunfado en otro deporte',
+  'Jugador más leal a su club', 'Jugador más mercenario', 'Jugador que llorarías si se retira', 'Jugador más caliente (se calienta fácil)',
+  'Jugador al que le pedirías una foto', 'Jugador que sería buen actor', 'Jugador que parece mayor de lo que es',
+  'Jugador que parece más joven de lo que es', 'Jugador con los mejores tatuajes', 'Jugador más tímido', 'Jugador con peor suerte',
+  'Jugador que la rompería en el fútbol de barrio', 'Jugador más odiado por los árbitros', 'Jugador que merecía un Balón de Oro',
+  'Jugador con el que no compartirías vestuario',
+];
+
+/** Torres futboleras: categorías que se pueden comprobar. Los demás responden si un jugador "entra". */
+export const CATS_OBJETIVAS: string[] = [
+  'Jugó en Boca Juniors', 'Jugó en River Plate', 'Jugó en el Real Madrid', 'Jugó en el Barcelona', 'Jugó en el Manchester United',
+  'Jugó en la Juventus', 'Jugó en el Milan', 'Jugó en el Inter', 'Jugó en el Bayern', 'Jugó en el PSG', 'Jugó en el Chelsea',
+  'Jugó en el Liverpool', 'Jugó en el Arsenal', 'Jugó en el Atlético de Madrid', 'Jugó en Arabia Saudita', 'Jugó en la MLS',
+  'Jugó en la liga peruana', 'Jugó en la liga brasileña', 'Jugó en la liga mexicana', 'Jugó en Turquía',
+  'Ganó un Mundial', 'Ganó la Champions', 'Ganó la Libertadores', 'Ganó la Copa América', 'Ganó la Eurocopa', 'Ganó el Balón de Oro',
+  'Jugó un Mundial', 'Jugó una final de Champions', 'Es arquero', 'Es zurdo', 'Usó la 10 en su selección', 'Usó la 9 en su selección',
+  'Es brasileño', 'Es argentino', 'Es uruguayo', 'Es peruano', 'Es francés', 'Es español', 'Es inglés', 'Es africano',
+  'Nació antes de 1985', 'Nació después de 1998', 'Ya se retiró', 'Fue entrenador', 'Jugó en Italia y en España',
+  'Jugó en Inglaterra y en Alemania', 'Fue capitán de su selección', 'Fue goleador de un Mundial', 'Jugó en un solo club',
+  'Lo vendieron por más de 80 millones',
+];

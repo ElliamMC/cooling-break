@@ -7,6 +7,12 @@ import { setupAdivinanza, reduceAdivinanza, viewAdivinanza, pendingAdivinanza } 
 import { AdivinanzaUI } from './AdivinanzaUI';
 import { setupMision, reduceMision, viewMision, pendingMision } from './mision';
 import { MisionUI } from './MisionUI';
+import { setupFrente, reduceFrente, viewFrente, pendingFrente, type FVariant } from './frente';
+import { FrenteUI } from './FrenteUI';
+import { setupPistas, reducePistas, viewPistas, pendingPistas } from './pistas';
+import { PistasUI } from './PistasUI';
+import { setupMimica, reduceMimica, viewMimica, pendingMimica } from './mimica';
+import { MimicaUI } from './MimicaUI';
 
 const tiers = (def: (1 | 2 | 3)[] = [1, 2]): OptionDef => ({ key: 'tiers', label: 'Nivel de los jugadores', type: 'tiers', default: def });
 const partidas: OptionDef = { key: 'partidas', label: 'Partidas', type: 'number', min: 1, max: 15, default: 5 };
@@ -18,6 +24,24 @@ const tema: OptionDef = {
     { v: 'clubes', label: 'Clubes' }, { v: 'selecciones', label: 'Selecciones' },
   ],
 };
+
+const era: OptionDef = {
+  key: 'era', label: 'Época', type: 'select', default: 'todos',
+  choices: [{ v: 'todos', label: 'Todos' }, { v: 'actuales', label: 'Solo actuales' }, { v: 'leyendas', label: 'Solo retirados' }],
+};
+const rondas = (d = 10): OptionDef => ({ key: 'rondas', label: 'Rondas máximas', type: 'number', min: 3, max: 30, default: d });
+const fin: OptionDef = {
+  key: 'fin', label: 'Termina cuando', type: 'select', default: 'todos',
+  choices: [{ v: 'todos', label: 'Adivinen todos menos uno' }, { v: 'primero', label: 'Adivine el primero' }],
+};
+
+function frente(variant: FVariant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules' | 'options'> & { needsPlayers?: boolean }): GameDef {
+  return {
+    ...meta, group: 'adivinar', min: 2, max: 10,
+    setup: (c, o) => setupFrente(variant, c, o), reduce: reduceFrente, view: viewFrente, pending: pendingFrente,
+    scores: (s) => s.points, over: (s) => s.phase === 'end', UI: FrenteUI,
+  };
+}
 
 function deduccion(variant: Variant, meta: Pick<GameDef, 'id' | 'name' | 'short' | 'rules' | 'options' | 'min'>): GameDef {
   return {
@@ -120,17 +144,87 @@ export const GAMES: GameDef[] = [
     setup: setupMision, reduce: reduceMision, view: viewMision, pending: pendingMision,
     scores: (s) => s.points, over: (s) => s.phase === 'end', UI: MisionUI,
   },
+
+  frente('quien', {
+    id: 'quien-soy', name: '¿Quién soy?', needsPlayers: true,
+    short: 'Todos ven tu jugador menos tú.',
+    rules: [
+      'Cada uno tiene un jugador (o club) que ven todos menos él.',
+      'En tu turno haces una pregunta de sí o no sobre tu carta y los demás responden.',
+      'Cuando creas saberlo, arriésgalo. El primero en acertar suma 3, el segundo 2, el resto 1.',
+    ],
+    options: [tiers(), era, { key: 'tema', label: 'Qué sale en las cartas', type: 'select', default: 'jugadores', choices: [{ v: 'jugadores', label: 'Jugadores' }, { v: 'clubes', label: 'Clubes' }] }, rondas(), fin],
+  }),
+  frente('numero', {
+    id: 'que-numero', name: '¿Qué número soy?',
+    short: 'Adivina tu número con preguntas futboleras.',
+    rules: [
+      'Cada uno tiene un número que ven todos menos él.',
+      'Solo se pregunta con referencias del fútbol: "¿mi número es menor que el dorsal de Haaland?", "¿es el dorsal de Pirlo?". No vale "¿es par?".',
+      'Una pregunta por turno. Arriesga cuando quieras.',
+    ],
+    options: [{ key: 'maximo', label: 'Números del 1 al', type: 'number', min: 20, max: 99, default: 50 }, rondas(), fin],
+  }),
+  frente('categoria', {
+    id: 'adivina-categoria', name: 'Adivina la categoría',
+    short: 'Descubre qué categoría tienes en la frente.',
+    rules: [
+      'Cada uno tiene una categoría de opinión ("jugador fachero", "jugador pecho frío") que ven todos menos él.',
+      'En tu turno preguntas si un jugador entra: "¿Griezmann entra en mi categoría?". Los demás dicen sí o no.',
+      'Cuando creas saberla, arriésgala. Los demás deciden si acertaste.',
+    ],
+    options: [rondas(12), fin],
+  }),
+  frente('torres', {
+    id: 'torres', name: 'Torres futboleras',
+    short: 'Duelo de categorías ocultas.',
+    rules: [
+      'Cada uno tiene una categoría que se puede comprobar ("jugó en Boca", "ganó la Champions") y que ven todos menos él.',
+      'En tu turno preguntas si un jugador entra: "¿Riquelme entra?". Los demás dicen sí o no.',
+      'Se juega de a dos o en grupo. Gana el que descubre su categoría primero.',
+    ],
+    options: [rondas(12), fin],
+  }),
+  {
+    id: 'nueve-pistas', name: '9 pistas', group: 'adivinar', min: 2, max: 12, needsPlayers: true,
+    short: 'De la pista más vaga a la más clara.',
+    rules: [
+      'Hay un jugador escondido. Se destapa una pista a la vez, de la más vaga a la más clara.',
+      'El que lo sabe responde. Con 1 a 3 pistas vale 3 puntos, con 4 a 6 vale 2, con 7 a 9 vale 1.',
+      'Si fallas, pierdes 1 punto y no puedes volver a intentar con ese jugador.',
+    ],
+    options: [tiers(), era, { key: 'jugadores', label: 'Jugadores a adivinar', type: 'number', min: 1, max: 20, default: 6 }],
+    setup: (c, o) => setupPistas('pistas', c, o), reduce: reducePistas, view: viewPistas, pending: pendingPistas,
+    scores: (s) => s.points, over: (s) => s.phase === 'end', UI: PistasUI,
+  },
+  {
+    id: 'ahorcado', name: 'Ahorcado', group: 'adivinar', min: 2, max: 10, needsPlayers: true,
+    short: 'Letras, pistas y un jugador escondido.',
+    rules: [
+      'Se ve el nombre de un jugador con rayitas, una por letra.',
+      'Por turnos se pide una letra. Si está, sigues. Si no, pasa el turno y sale una pista nueva.',
+      'Puedes arriesgar el nombre cuando quieras: acertar vale 2 puntos. Completar la última letra vale 1. Con 7 errores se pierde el jugador.',
+    ],
+    options: [tiers(), era, { key: 'jugadores', label: 'Jugadores a adivinar', type: 'number', min: 1, max: 20, default: 5 }],
+    setup: (c, o) => setupPistas('ahorcado', c, o), reduce: reducePistas, view: viewPistas, pending: pendingPistas,
+    scores: (s) => s.points, over: (s) => s.phase === 'end', UI: PistasUI,
+  },
+  {
+    id: 'mimica', name: 'Mímica', group: 'adivinar', min: 3, max: 12, needsPlayers: true,
+    short: 'Imítalo sin hablar.',
+    rules: [
+      'Por turnos, uno ve un jugador en secreto y tiene un minuto para imitarlo sin hablar.',
+      'Si alguien lo adivina, suma 1 y el que actuó suma 2.',
+    ],
+    options: [tiers([1]), era, { key: 'vueltas', label: 'Vueltas', type: 'number', min: 1, max: 5, default: 2 },
+      { key: 'segundos', label: 'Tiempo para actuar', type: 'number', min: 30, max: 120, step: 15, default: 60, unit: 's' }],
+    setup: setupMimica, reduce: reduceMimica, view: viewMimica, pending: pendingMimica,
+    scores: (s) => s.points, over: (s) => s.phase === 'end', UI: MimicaUI,
+  },
 ];
 
 /** Los juegos de las próximas tandas, para mostrarlos en la portada. */
 export const SOON: { name: string; group: GroupId; short: string }[] = [
-  ['¿Quién soy?', 'adivinar', 'Todos ven tu jugador menos tú.'],
-  ['¿Qué número soy?', 'adivinar', 'Adivina tu número con preguntas futboleras.'],
-  ['Adivina la categoría', 'adivinar', 'Descubre qué categoría tienes en la frente.'],
-  ['Torres futboleras', 'adivinar', 'Duelo de categorías ocultas.'],
-  ['9 pistas', 'adivinar', 'De la pista más vaga a la más clara.'],
-  ['Ahorcado', 'adivinar', 'Letras, pistas y un jugador escondido.'],
-  ['Mímica', 'adivinar', 'Imítalo sin hablar.'],
   ['Rosco', 'rapidez', 'De la A a la Z, contra el reloj.'],
   ['Tutti frutti', 'rapidez', 'Una letra, siete categorías.'],
   ['Tutti factos', 'rapidez', 'El tutti frutti que se debate.'],
